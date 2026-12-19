@@ -1,0 +1,39 @@
+name: Mirror FSL to FuckingFast
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_url:
+        description: 'filesdl.in/cloud/..., hubcloud.mov/drive/..., or direct FSL r2.cloudflarestorage.com URL'
+        required: true
+        type: string
+      filename:
+        description: 'Optional custom filename (leave blank to auto-detect)'
+        required: false
+        default: ''
+        type: string
+      parent_id:
+        description: 'Optional FuckingFast folder ID (used when FF_ACCOUNT_ID secret is set)'
+        required: false
+        default: ''
+        type: string
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Stream FSL to FuckingFast
+        env:
+          SOURCE_URL: ${{ github.event.inputs.source_url }}
+          CUSTOM_FILENAME: ${{ github.event.inputs.filename }}
+          FF_PARENT_ID: ${{ github.event.inputs.parent_id }}
+          FF_ACCOUNT_ID: ${{ secrets.FF_ACCOUNT_ID }}
+        run: python mirror_to_fuckingfast.py
